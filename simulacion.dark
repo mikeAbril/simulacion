@@ -1,0 +1,193 @@
+ import 'dart:math';
+
+class Vehiculo {
+  String _marca;
+  String _modelo;
+
+  Vehiculo(this._marca, this._modelo);
+
+  String get marca => _marca;
+  String get modelo => _modelo;
+
+  void mostrarInfo() {
+    print("Vehículo: $_marca $_modelo");
+  }
+}
+
+class Auto extends Vehiculo {
+  double _velocidadMaxima;
+  double _aceleracion;
+  double _manejo;
+  double _velocidadActual = 0;
+
+  Auto(String marca, String modelo, this._velocidadMaxima, this._aceleracion, this._manejo) 
+      : super(marca, modelo);
+
+ 
+  double get velocidadMaxima => _velocidadMaxima;
+  double get aceleracion => _aceleracion;
+  double get manejo => _manejo;
+  double get velocidadActual => _velocidadActual;
+
+ 
+  void acelerar() {
+    _velocidadActual = _velocidadActual + _aceleracion;
+    if (_velocidadActual > _velocidadMaxima) {
+      _velocidadActual = _velocidadMaxima;
+    }
+    print("$_marca $_modelo acelera a $_velocidadActual km/h");
+  }
+
+  void frenar() {
+    _velocidadActual = _velocidadActual - 20;
+    if (_velocidadActual < 0) {
+      _velocidadActual = 0;
+    }
+    print("$_marca $_modelo frena a $_velocidadActual km/h");
+  }
+
+  double calcularTiempo(double distancia) {
+    if (_velocidadActual == 0) {
+      return 999; 
+    }
+    double tiempo = distancia / _velocidadActual;
+    return tiempo;
+  }
+
+ 
+  void mostrarInfo() {
+    print("Auto: $_marca $_modelo");
+    print("  Velocidad Máxima: $_velocidadMaxima km/h");
+    print("  Aceleración: $_aceleracion km/h");
+    print("  Manejo: $_manejo/10");
+  }
+}
+
+ 
+class Carrera {
+  List<Auto> autos = [];
+  double distancia;
+
+ 
+  Carrera(this.distancia);
+
+ 
+  void agregarAuto(Auto auto) {
+    autos.add(auto);
+  }
+ 
+  void empezarCarrera() {
+    print("\n🏁 EMPEZANDO LA CARRERA 🏁");
+    print("Distancia: $distancia km\n");
+
+ 
+    print("Autos participantes:");
+    for (int i = 0; i < autos.length; i++) {
+      print("${i + 1}. ${autos[i].marca} ${autos[i].modelo}");
+    }
+
+    print("\n--- CORRIENDO LA CARRERA ---\n");
+
+ 
+    List<double> tiempos = [];
+    
+    for (Auto auto in autos) {
+      print("Turno de ${auto.marca} ${auto.modelo}:");
+      
+ 
+      auto.acelerar();
+ 
+      Random random = Random();
+      int evento = random.nextInt(3);  
+      
+      if (evento == 0) {
+        print("  ¡Curva difícil! Debe frenar");
+        auto.frenar();
+      } else if (evento == 1) {
+        print("  ¡Recta libre! Puede acelerar más");
+        auto.acelerar();
+      } else {
+        print("  Tramo normal");
+      }
+      
+ 
+      double tiempo = auto.calcularTiempo(distancia);
+      tiempos.add(tiempo);
+      
+      print("  Tiempo final: ${tiempo.toStringAsFixed(2)} horas");
+      print("");
+    }
+
+ 
+    mostrarResultados(tiempos);
+  }
+
+ 
+  void mostrarResultados(List<double> tiempos) {
+    print("🏆 RESULTADOS DE LA CARRERA 🏆\n");
+
+ 
+    List<int> posiciones = [];
+    for (int i = 0; i < autos.length; i++) {
+      posiciones.add(i);
+    }
+
+ 
+    for (int i = 0; i < posiciones.length - 1; i++) {
+      for (int j = 0; j < posiciones.length - 1 - i; j++) {
+        if (tiempos[posiciones[j]] > tiempos[posiciones[j + 1]]) {
+   
+          int temp = posiciones[j];
+          posiciones[j] = posiciones[j + 1];
+          posiciones[j + 1] = temp;
+        }
+      }
+    }
+
+ 
+    for (int i = 0; i < posiciones.length; i++) {
+      int pos = posiciones[i];
+      String lugar = "";
+      
+      if (i == 0) lugar = "🥇 1er Lugar";
+      else if (i == 1) lugar = "🥈 2do Lugar";
+      else if (i == 2) lugar = "🥉 3er Lugar";
+      else lugar = "${i + 1}° Lugar";
+      
+      print("$lugar: ${autos[pos].marca} ${autos[pos].modelo}");
+      print("   Tiempo: ${tiempos[pos].toStringAsFixed(2)} horas");
+      print("");
+    }
+  }
+}
+
+ 
+void main() {
+  print("🏎️ SIMULADOR DE CARRERA SIMPLE 🏎️");
+  print("=" * 40);
+
+ 
+  Auto auto1 = Auto("lamborgini", "huracan", 200, 30, 8);
+  Auto auto2 = Auto("Nissan", "Skyline", 180, 25, 9);
+  Auto auto3 = Auto("BMW", "zx4", 170, 20, 7);
+
+  // Mostrar información de cada auto
+  print("\nInformación de los autos:");
+  print("");
+  auto1.mostrarInfo();
+  print("");
+  auto2.mostrarInfo();
+  print("");
+  auto3.mostrarInfo();
+  print("");
+ 
+  Carrera miCarrera = Carrera(100);  
+
+ 
+  miCarrera.agregarAuto(auto1);
+  miCarrera.agregarAuto(auto2);
+  miCarrera.agregarAuto(auto3);
+
+ 
+  miCarrera.empezarCarrera();
+}
